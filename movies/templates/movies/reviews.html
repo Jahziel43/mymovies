@@ -1,0 +1,46 @@
+{% load static %}
+
+{% for review in movie.moviereview_set.all %} 
+
+<article class="flex max-w-xl flex-col items-start justify-between pt-4 pb-6">
+          <div class="relative mt-0 flex w-full items-center gap-x-4">
+            <a href="{% url 'user_reviews' review.user.id %}">
+              <img src="{% static 'movies/knightley.jpg' %}" alt="" class="size-12 rounded-full bg-gray-50 dark:bg-slate-700">
+            </a>
+            <div class="flex-1 text-sm/6">
+              <p class="font-semibold text-gray-900 dark:text-gray-200">
+                <a href="{% url 'user_reviews' review.user.id %}">
+                  {{review.user}}
+                </a>
+              </p>
+              <p class="text-gray-600 dark:text-gray-500">Usuario desde: {{review.user.date_joined|date:"M Y"}}</p>
+            </div>
+            <span class="relative z-10 rounded-full 
+            {% if review.rating < 60 %}
+            bg-red-50 dark:bg-red-900
+            {% else %}
+            bg-green-50 dark:bg-green-900
+            {% endif %}
+            px-3 py-1.5 
+            font-semibold text-base text-gray-900 dark:text-white whitespace-nowrap">{{review.rating}}/100</span>
+          </div>
+          <div class="group relative pl-16 mt-3">
+            <h3 class="mt-2 text-lg/6 font-semibold text-gray-900 dark:text-blue-400 group-hover:text-gray-600 dark:group-hover:text-blue-300">
+              <a href="#">
+                <span class="absolute inset-0"></span>
+                {{review.title}}
+              </a>
+            </h3>
+            
+            <p class="mt-1 line-clamp-3 text-sm/6 text-gray-600 dark:text-gray-400">
+            {{review.review}}
+            </p>
+          
+          </div>
+</article> 
+
+{% empty %}
+
+   <p class="pl-5 text-gray-600 dark:text-gray-400">No hay reseñas todavía</p>
+
+{% endfor %} 

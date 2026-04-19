@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Peliculas</title>
+</head>
+<body>
+
+    <hl>Lista de Peliculas</hl>
+
+    {% if movies %}
+        <ul>
+            {% for obj in movies %}
+                <li>
+                    {{ obj.title }} - {{ obj.overview }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No hay objetos disponibles</p>
+    {% endif %}
+
+    </body>
+    </html>
