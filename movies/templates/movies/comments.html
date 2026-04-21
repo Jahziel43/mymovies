@@ -1,0 +1,30 @@
+{% load static %}
+
+{% for comment in movie.movielike_set.all %}
+
+<article class="flex max-w-xl flex-col items-start justify-between pt-4 pb-6">
+  <div class="relative mt-0 flex w-full items-center gap-x-4">
+    <a href="{% url 'user_reviews' comment.user.id %}">
+      <img src="{% static 'movies/knightley.jpg' %}" alt="" class="size-12 rounded-full bg-gray-50 dark:bg-slate-700">
+    </a>
+    <div class="flex-1 text-sm/6">
+      <p class="font-semibold text-gray-900 dark:text-gray-200">
+        <a href="{% url 'user_reviews' comment.user.id %}">
+          {{comment.user}}
+        </a>
+      </p>
+      <p class="text-gray-600 dark:text-gray-500">Usuario desde: {{comment.user.date_joined|date:"M Y"}}</p>
+    </div>
+  </div>
+  <div class="group relative pl-16 mt-3">
+    <p class="mt-1 line-clamp-3 text-sm/6 text-gray-600 dark:text-gray-400">
+      {{comment.review}}
+    </p>
+  </div>
+</article>
+
+{% empty %}
+
+<p class="pl-5 text-gray-600 dark:text-gray-400">No hay comentarios todavía</p>
+
+{% endfor %}

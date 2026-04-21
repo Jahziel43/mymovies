@@ -1,17 +1,36 @@
 {% extends "movies/base.html" %}
 
+{% block style %}
+.movie-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.movie-strip::-webkit-scrollbar {
+  display: none;
+}
+{% endblock style %}
+
 {% block content %}
 
 <div class="container mx-auto px-5 py-2 pb-10 lg:px-32 lg:pt-12 lg:pb-16">
+  <div class="mb-6 flex justify-end">
+    <a href="/movies/all/" class="text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400">
+      Ver todas las películas
+    </a>
+  </div>
   <section>
     <h1 class="mb-4 text-2xl font-bold text-gray-900 dark:text-blue-400">Películas más recientes</h1>
-    <div class="-m-1 flex flex-wrap md:-m-2">
+    <div class="movie-strip overflow-x-auto overflow-y-hidden">
+      <div class="flex w-max gap-4 pb-2">
       {% for movie in recent_movies %}
-      <div class="flex w-full flex-wrap pt-3 sm:w-1/2 lg:w-1/4">
+      <div class="movie-card w-56 flex-none pt-3">
         <div class="w-full p-1 md:p-2">
+          <a href="/movies/{{movie.id}}" class="block">
           <img
             class="block h-full w-full rounded-lg object-cover object-center"
             src="https://image.tmdb.org/t/p/w600_and_h900_bestv2/{{movie.poster_path}}" alt="{{movie.title}}" />
+          </a>
         </div>
         <div class="-m-1 mt-1 mb-5 h-10">
           <a href="/movies/{{movie.id}}" class="block overflow-hidden text-ellipsis pl-5 text-sky-600 font-bold">
@@ -21,18 +40,22 @@
         </div>
       </div>
       {% endfor %}
+      </div>
     </div>
   </section>
 
   <section class="mt-12">
     <h2 class="mb-4 text-2xl font-bold text-gray-900 dark:text-blue-400">Películas recomendadas</h2>
-    <div class="-m-1 flex flex-wrap md:-m-2">
+    <div class="movie-strip overflow-x-auto overflow-y-hidden">
+      <div class="flex w-max gap-4 pb-2">
       {% for movie in recommended_movies %}
-      <div class="flex w-full flex-wrap pt-3 sm:w-1/2 lg:w-1/4">
+      <div class="movie-card w-56 flex-none pt-3">
         <div class="w-full p-1 md:p-2">
+          <a href="/movies/{{movie.id}}" class="block">
           <img
             class="block h-full w-full rounded-lg object-cover object-center"
             src="https://image.tmdb.org/t/p/w600_and_h900_bestv2/{{movie.poster_path}}" alt="{{movie.title}}" />
+          </a>
         </div>
         <div class="-m-1 mt-1 mb-5 h-10">
           <a href="/movies/{{movie.id}}" class="block overflow-hidden text-ellipsis pl-5 text-sky-600 font-bold">
@@ -44,8 +67,45 @@
       {% empty %}
       <p class="pl-5 text-gray-600 dark:text-gray-400">Todavía no hay suficientes reseñas para recomendar películas.</p>
       {% endfor %}
+      </div>
     </div>
   </section>
 
 </div>
 {% endblock content %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.movie-strip').forEach((strip) => {
+    strip.addEventListener('wheel', (event) => {
+      const rect = strip.getBoundingClientRect();
+      const isInsideStrip = (
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+      );
+
+      if (!isInsideStrip) {
+        return;
+      }
+
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+        return;
+      }
+
+      const movingRight = event.deltaY > 0;
+      const maxScrollLeft = strip.scrollWidth - strip.clientWidth;
+      const canScrollRight = strip.scrollLeft < maxScrollLeft;
+      const canScrollLeft = strip.scrollLeft > 0;
+
+      if ((movingRight && !canScrollRight) || (!movingRight && !canScrollLeft)) {
+        return;
+      }
+
+      event.preventDefault();
+      strip.scrollLeft += event.deltaY;
+    }, { passive: false });
+  });
+</script>
+{% endblock scripts %}

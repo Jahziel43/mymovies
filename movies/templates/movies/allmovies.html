@@ -1,24 +1,93 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Lista de Peliculas</title>
-</head>
-<body>
+{% extends "movies/base.html" %}
 
-    <hl>Lista de Peliculas</hl>
+{% block style %}
+select.movie-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+{% endblock style %}
 
-    {% if movies %}
-        <ul>
-            {% for obj in movies %}
-                <li>
-                    {{ obj.title }} - {{ obj.overview }}
-                </li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p>No hay objetos disponibles</p>
-    {% endif %}
+{% block content %}
 
-    </body>
-    </html>
+<div class="container mx-auto px-5 py-2 pb-10 lg:px-32 lg:pt-12 lg:pb-16">
+  {% if search_value %}
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-blue-400">Resultados</h1>
+    <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Búsqueda: "{{ search_value }}"</p>
+  </div>
+  {% endif %}
+
+  {% if not search_value %}
+  <div class="mb-8 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-blue-400">Todas las películas</h1>
+      <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Explora todo el catálogo y ordénalo como prefieras.</p>
+    </div>
+
+    <form method="get" class="flex flex-col gap-3 rounded-lg bg-white p-4 shadow dark:bg-slate-800 sm:flex-row sm:items-end">
+      <input type="hidden" name="search" value="{{ search_value }}">
+      <div>
+        <label for="sort" class="mb-2 block text-sm font-medium text-gray-700 dark:text-blue-300">Ordenar por</label>
+        <div class="relative">
+          <select id="sort" name="sort" class="movie-select block w-full rounded-md border-2 border-blue-500 bg-slate-800 px-3 py-2 pr-8 text-sm text-blue-300 focus:border-blue-800 focus:outline-none">
+            <option value="date" {% if sort_by == 'date' %}selected{% endif %}>Fecha</option>
+            <option value="alphabet" {% if sort_by == 'alphabet' %}selected{% endif %}>Alfabeto</option>
+            <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Populares</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex w-6 items-center justify-center rounded-r-[4px] border-l border-blue-500 bg-slate-700">
+            <svg class="h-3.5 w-3.5 text-blue-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.512a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label for="direction" class="mb-2 block text-sm font-medium text-gray-700 dark:text-blue-300">Dirección</label>
+        <div class="relative">
+          <select id="direction" name="direction" class="movie-select block w-full rounded-md border-2 border-blue-500 bg-slate-800 px-3 py-2 pr-8 text-sm text-blue-300 focus:border-blue-800 focus:outline-none">
+            <option value="desc" {% if direction == 'desc' %}selected{% endif %}>Descendente</option>
+            <option value="asc" {% if direction == 'asc' %}selected{% endif %}>Ascendente</option>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex w-6 items-center justify-center rounded-r-[4px] border-l border-blue-500 bg-slate-700">
+            <svg class="h-3.5 w-3.5 text-blue-300" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.512a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-500">
+        Aplicar
+      </button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    {% for movie in movies %}
+    <article class="overflow-hidden rounded-lg bg-white shadow dark:bg-slate-800">
+      <a href="/movies/{{movie.id}}" class="block">
+        <img
+          class="block h-80 w-full object-cover object-center"
+          src="https://image.tmdb.org/t/p/w600_and_h900_bestv2/{{movie.poster_path}}"
+          alt="{{movie.title}}" />
+      </a>
+      <div class="px-4 py-4">
+        <a href="/movies/{{movie.id}}" class="block text-lg font-bold text-sky-600 hover:underline dark:text-blue-400">
+          {{movie.title|truncatechars_html:40}}
+        </a>
+        <p class="mt-2 text-sm text-gray-400">{{movie.release_date}}</p>
+        {% if movie.avg_rating %}
+        <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">Calificación promedio: {{movie.avg_rating|floatformat:1}}/100</p>
+        {% endif %}
+      </div>
+    </article>
+    {% empty %}
+    <p class="text-gray-600 dark:text-gray-400">No hay películas disponibles.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock content %}

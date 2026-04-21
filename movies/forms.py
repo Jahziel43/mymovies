@@ -40,7 +40,7 @@ class MovieReviewForm(forms.Form):
 
 class MovieCommentForm(forms.Form):
     review = forms.CharField(
-        label="Reseña",
+        label="Comentario",
         min_length=20,
         required=True,
         widget=forms.Textarea(attrs={
