@@ -36,7 +36,7 @@ def all_movies(request):
         movies = movies.order_by(ordering, '-release_date')
     elif sort_by == 'popular':
         if direction == 'asc':
-            movies = movies.order_by('-has_rating', 'avg_rating', 'release_date', 'title')
+            movies = movies.order_by('has_rating', 'avg_rating', 'release_date', 'title')
         else:
             movies = movies.order_by('-has_rating', '-avg_rating', '-release_date', 'title')
     else:
